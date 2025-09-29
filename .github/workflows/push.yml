@@ -1,0 +1,39 @@
+name: Deploy HairFastGAN to Replicate
+
+on:
+  # Allows the user to manually trigger the deployment from the Actions tab
+  workflow_dispatch:
+    inputs:
+      model_name:
+        required: true
+        description: 'Your Replicate model name (e.g., shadrach16/hairfastgan-api)'
+
+jobs:
+  push_to_replicate:
+    # Use a powerful, latest-generation Linux runner for faster builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        # Action to pull the code (including LFS pointers) from your repo
+        uses: actions/checkout@v4
+        with:
+          lfs: true # Crucial: tells Git to download the actual LFS files
+
+      - name: Setup Cog and Authenticate
+        # Action to install Docker, Cog, and use the secret token
+        uses: replicate/setup-cog@v2
+        with:
+          token: ${{ secrets.REPLICATE_CLI_AUTH_TOKEN }}
+          # Tell the runner to install CUDA drivers, needed for PyTorch compilation
+          install-cuda: true
+      
+      # NOTE: This step executes the file download logic from your predict.py's setup()
+      # when Cog builds the container. We skip the download here since Cog handles it.
+
+      - name: Push Model to Replicate Registry
+        # Cog builds the container based on cog.yaml and pushes it to Replicate
+        # The input model_name comes from the manual trigger (workflow_dispatch)
+        run: |
+          echo "Starting Cog build and push for ${{ inputs.model_name }}"
+          # The cog push command automatically reads cog.yaml and predict.py
+          cog push r8.im/${{ inputs.model_name }}
