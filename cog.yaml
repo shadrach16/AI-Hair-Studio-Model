@@ -1,0 +1,30 @@
+build:
+  # HairFastGAN needs a GPU for StyleGAN and high-resolution image processing
+  gpu: true
+  python_version: "3.10"
+  # You might need to adjust CUDA version based on PyTorch compatibility, 
+  # but Cog will often pick a stable one if you specify the PyTorch version.
+  # If issues arise, explicitly set a compatible CUDA version like "11.7" or "11.8"
+  
+  system_packages:
+    # `aria2` is used in the Colab for downloading weights, which is a good practice for Cog
+    - "aria2" 
+    - "libgl1-mesa-glx" # Common dependency for image libraries
+    - "libglib2.0-0"   # Common dependency for image libraries
+
+  python_packages:
+    # From Colab: !pip install -q ninja face_alignment dill==0.2.7.1 addict fpie git+https://github.com/openai/CLIP.git
+    - "ninja"
+    - "face_alignment"
+    - "dill==0.2.7.1"
+    - "addict"
+    - "fpie"
+    - "git+https://github.com/openai/CLIP.git"
+    # Additional PyTorch packages
+    - "torch==1.13.1"
+    - "torchvision==0.14.1"
+    # NOTE: You may need to add other missing dependencies from the project's requirements.txt
+    # if the core inference logic requires them (e.g., Pillow, numpy, scipy, etc.)
+
+# This tells Cog which file and class to use for running predictions
+predict: "predict.py:Predictor"
